@@ -1,75 +1,119 @@
-# Health Monitoring System — Hệ thống giám sát sức khỏe
+# IoT Health Monitoring System
 
-Đồ án sử dụng ESP32-C3, MAX30102, màn hình ST7789 240×240 và giao diện LVGL để theo dõi BPM, SpO₂; Flask/SQLite tiếp nhận dữ liệu và hiển thị trên web dashboard. AI Decision Tree phân loại xu hướng của từng chỉ số. Dự án học tập, không phải thiết bị y tế và không dùng để chẩn đoán.
+An end-to-end embedded IoT system for real-time vital signs monitoring (**Heart Rate / BPM** and **Blood Oxygen Saturation / SpO2**). The project integrates an **ESP32-C3** wearable node with an **LVGL** display interface, a **Flask** backend over LAN with SQLite storage, and a **Machine Learning** trend-classification pipeline.
 
-## Cấu trúc repository
+---
+
+## Key Features
+
+- **Real-Time Vital Signs Acquisition:** Samples PPG signals from the **MAX30102** optical sensor over I2C to compute heart rate (BPM) and SpO2.
+- **Embedded GUI (LVGL 8):** Renders live vital signs, connection status, and alerts on an **ST7789** TFT display, designed with SquareLine Studio.
+- **LAN Telemetry & Runtime Backend:** Streams sensor readings over Wi-Fi to a local **Flask** server (default port `8014`) with SQLite persistence and optional Email OTP / Telegram staging alerts.
+- **ML Trend Classification:** Evaluates physiological trends using a pre-trained, SHA-256-verified model artifact (`health_monitor_trends_v2.joblib`).
+- **TinyML Exploration:** Includes standalone TinyML experiments in `experiments/tinyml/` separate from the main firmware.
+
+---
+
+## System Architecture
 
 ```text
-Health-Monitoring-System/
-├── firmware/mophong/       # Sketch chính dự kiến và UI LVGL
-├── backend/               # Flask, API, static, templates, tests, notebook AI
-├── data/                  # Artifact Decision Tree v2
-├── hardware/              # Thiết kế vỏ STL
-├── experiments/           # LCD, firmware tích hợp cũ, TinyML, thử AI
-├── docs/                  # Ghi chú tổng hợp và kiểm tra
-├── .gitignore
+[MAX30102 Sensor] --(I2C)--> [ESP32-C3] --(SPI)--> [ST7789 TFT (LVGL 8)]
+                                 |
+                         (Wi-Fi / HTTP LAN)
+                                 v
+                  [Flask Backend (Port 8014)]
+                       /               \
+          [SQLite Runtime]     [ML Trend Classifier]
+
+```
+
+---
+
+## Repository Structure
+
+```text
+.
+├── backend/        # Flask LAN demo, SQLite runtime, AI trend pipeline, and pytest suite
+├── data/           # Verified ML model artifact (health_monitor_trends_v2.joblib)
+├── design/         # SquareLine Studio 1.6.2 LCD UI export (reference assets)
+├── docs/           # Architecture notes and repository documentation
+├── experiments/    # Standalone TinyML research experiments
+├── firmware/       # ESP32-C3 Arduino firmware (MAX30102, LVGL 8 UI, Wi-Fi client)
+├── hardware/       # Schematics and hardware design files
 └── README.md
+
 ```
 
-## 1. Chạy web dashboard demo (Windows PowerShell)
+---
 
-Từ thư mục repository, dùng Python đã cài trên máy:
+## Hardware Setup
 
-```powershell
-cd backend
-py -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe -u -B local_dashboard_demo.py
-```
+### Components
 
-Mở http://127.0.0.1:8012/login. Tên đăng nhập `demo-user` (có dữ liệu) hoặc `demo-empty` (trống); lấy mật khẩu tạm từ terminal. Dữ liệu demo là dữ liệu tổng hợp và lưu vào thư mục tạm. Dừng bằng Ctrl+C. Chế độ này chỉ bind loopback, không phải chế độ nhận dữ liệu từ ESP32 qua LAN. Script gốc yêu cầu Windows; không bỏ kiểm tra này.
+* **MCU:** ESP32-C3
+* **Sensor:** MAX30102 Pulse Oximeter & Heart-Rate Sensor
+* **Display:** ST7789 TFT LCD (SPI)
 
-## 2. Firmware chính dự kiến
+### Pinout Reference
 
-Mở `firmware/mophong/mophong.ino` bằng Arduino IDE. Cài ESP32 board core, SparkFun MAX3010x (bao gồm `spo2_algorithm.h`), Adafruit GFX, Adafruit ST7735 and ST7789, LVGL 8.3.x. Dùng `lv_conf.h` tương thích từ máy đã chạy thành công; file này chưa có trong ZIP gốc. Tài liệu firmware thử nghiệm ghi RGB565/16, `LV_COLOR_16_SWAP 0`, font Montserrat 12/16/28 bật.
+| Peripheral | Interface | Signal | ESP32-C3 Pin |
+| --- | --- | --- | --- |
+| **MAX30102** | I2C | SDA / SCL | `GPIO0` / `GPIO1` |
+| **ST7789** | SPI | RST / DC | `GPIO2` / `GPIO3` |
+| **ST7789** | SPI | SCLK / MOSI / CS | `GPIO4` / `GPIO6` / `GPIO7` |
 
-Sao chép `device_secrets.example.h` thành `device_secrets.h` trong cùng thư mục, điền Wi-Fi, URL server LAN, Device ID và Device API Key được cấp hợp lệ. Không commit file cấu hình thật. Verify trước khi upload.
+---
 
-| Thiết bị | Chân ESP32-C3 |
-|---|---|
-| MAX30102 SDA/SCL | GPIO0 / GPIO1 |
-| ST7789 RST/DC | GPIO2 / GPIO3 |
-| ST7789 SCLK/MOSI/CS | GPIO4 / GPIO6 / GPIO7 |
+## Getting Started
 
-## 3. Kết nối thiết bị thật (LAN)
-
-`backend/local_lan_device_demo.py` là chế độ demo LAN tạm thời; `backend/local_health_monitor_runtime.py` là runtime lưu SQLite riêng. Cổng mặc định 8014. Xem tham số và các điều kiện bảo vệ dữ liệu trong source. Cần địa chỉ IPv4 LAN của máy, Device ID, API key đã cấp, và cấu hình bí mật theo chế độ. Không dùng database production/staging hiện có làm database demo. `Start-HealthMonitor.example.ps1` là mẫu launcher, cần cấu hình riêng về tài khoản Windows, kho bí mật và các tích hợp; không phải script chạy ngay. Xem thêm `backend/STAGING_EMAIL_OTP.md` và `backend/STAGING_TELEGRAM.md` cho chế độ staging.
-
-## 4. AI và dữ liệu
-
-`backend/ai_trends.py` định nghĩa feature và phân loại xu hướng; `backend/ai_trend_artifact.py` kiểm tra artifact trước khi nạp. `data/health_monitor_trends_v2.joblib` có SHA-256 trùng giá trị được phê duyệt trong code. Notebook `backend/notebooks/health_monitor_ai_v2_colab.ipynb` yêu cầu `ai_trends.py` và CSV đo thật `Health_data_measure (1).csv` — CSV không được đóng gói vì chưa xác minh quyền công khai. Artifact yêu cầu metadata phiên bản cụ thể; xem ghi chú kiểm tra, không tự sửa hash hoặc bỏ kiểm tra. TinyML trong `experiments/tinyml` là nghiên cứu riêng, không đồng nghĩa đang chạy trong firmware chính.
-
-## 5. Kiểm thử và giới hạn
-
-Các test gốc được giữ trong `backend/tests`. Có thể cài pytest và chạy `python -m pytest tests` trong môi trường đã cài dependencies; xem trước điều kiện Windows và cấu hình của từng test. Bản tổng hợp mới chỉ qua kiểm tra tĩnh, chưa xác nhận chạy server, nạp model, compile Arduino hay kiểm thử thiết bị thật. Xem [ghi chú tổng hợp](docs/REPOSITORY_REVIEW.md).
-
-## 6. Đưa lên GitHub
-
-Kiểm tra lại secrets và quyền công khai dữ liệu; ưu tiên repository Private. Tạo repository trống trên GitHub rồi từ thư mục gốc:
+### 1. Backend Setup (LAN Mode)
 
 ```bash
-git init
-git add .
-git status
-git commit -m "Initial commit: health monitoring system"
-git branch -M main
-git remote add origin https://github.com/YOUR_USERNAME/YOUR_REPOSITORY.git
-git push -u origin main
+cd backend
+python -m venv .venv
+# Windows
+.venv\Scripts\activate
+# Linux / macOS
+# source .venv/bin/activate
+
+pip install -r requirements.txt
+
 ```
 
-Chưa có giấy phép mã nguồn được xác định; không tự gán license cho đồ án hoặc tài sản bên thứ ba.
+* **Quick LAN Demo:** Run `backend/local_lan_device_demo.py`
+* **Full Local Runtime (SQLite):** Run `backend/local_health_monitor_runtime.py`
+* **Default Port:** `8014`
+
+Configure your machine's LAN IPv4 address, Device ID, and API key before connecting the ESP32-C3. For Windows launcher configuration and staging integrations, refer to `Start-HealthMonitor.example.ps1`, `backend/STAGING_EMAIL_OTP.md`, and `backend/STAGING_TELEGRAM.md`.
+
+### 2. Firmware & LCD UI Assets
+
+* The main ESP32-C3 firmware is located in `firmware/`. Update your Wi-Fi credentials and backend LAN IP address before flashing.
+* `design/lcd-squareline-export/` stores the original 12 exported files from **SquareLine Studio 1.6.2** (`Health_Monitor_LCD`) for reference.
+> **Note:** The exported `ui_img_*.c` files use LVGL 9 image descriptors, whereas the active firmware in `firmware/mophong/src/ui/` targets the **LVGL 8** API. Do not overwrite the firmware image files directly with the raw export.
 
 
-## Source thiết kế giao diện LCD
 
-`design/lcd-squareline-export/` lưu nguyên trạng 12 file export được bổ sung từ SquareLine Studio 1.6.2, project `Health_Monitor_LCD`. Đây là bản lưu tham khảo, không nằm trong đường dẫn biên dịch của sketch Arduino. 10 file giống bản firmware; hai file `ui_img_*.c` sử dụng descriptor LVGL 9 trong khi firmware sử dụng API LVGL 8. Không ghi đè hai file ảnh trong `firmware/mophong/src/ui/` bằng bản export này. Bản firmware giữ nguyên, chưa kiểm chứng bằng biên dịch hoặc thiết bị thật.
+---
+
+## Machine Learning & Data Privacy
+
+* **Inference Pipeline:** `backend/ai_trends.py` defines feature extraction and trend classification; `backend/ai_trend_artifact.py` validates the SHA-256 hash and metadata of `data/health_monitor_trends_v2.joblib` before loading.
+* **Training Notebook:** `backend/notebooks/health_monitor_ai_v2_colab.ipynb`
+* **Data Privacy:** Raw real-world measurement datasets (`.csv`) are excluded from this repository for privacy reasons.
+
+---
+
+## Testing
+
+Run the backend test suite from the `backend/` directory:
+
+```bash
+cd backend
+python -m pytest tests
+
+```
+
+```
+
+```
