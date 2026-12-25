@@ -111,9 +111,3 @@ Run the backend test suite from the `backend/` directory:
 ```bash
 cd backend
 python -m pytest tests
-
-```
-
-```
-
-```
