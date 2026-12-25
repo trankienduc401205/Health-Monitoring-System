@@ -1,0 +1,46 @@
+# Python environments and cache
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ipynb_checkpoints/
+# Local settings and credentials
+.env
+.env.*
+!.env.example
+!*.env.example
+*.key
+*.pem
+*.p12
+*.pfx
+*.clixml
+*credentials*.json
+*service-account*.json
+*service_account*.json
+secrets/
+device_secrets.h
+local_config.h
+Start-HealthMonitor.ps1
+# Patient data / local SQLite / backups
+*.db
+*.db-*
+*.sqlite
+*.sqlite3
+*.sqlite-*
+*.sqlite3-*
+*.csv
+!experiments/tinyml/tinyml_synthetic_demo.csv
+!experiments/tinyml/confusion_matrix.csv
+backup/
+backups/
+# IDE / build
+.vscode/
+.obsidian/
+*.code-workspace
+build/
+*.elf
+*.bin
+*.hex
+.DS_Store
+Thumbs.db

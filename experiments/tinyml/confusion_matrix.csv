@@ -1,0 +1,6 @@
+,Normal,High BPM,Low BPM,Low SpO2,Multiple abnormal
+Normal,30,0,0,0,0
+High BPM,0,30,0,0,0
+Low BPM,0,0,30,0,0
+Low SpO2,0,0,0,29,1
+Multiple abnormal,0,0,0,0,30

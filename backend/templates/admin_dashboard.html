@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>ADMIN | Vital Signs Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body class="dashboard-page" data-page="admin" data-title-key="admin.title">
+  <header class="topbar">
+    <a class="wordmark" href="/admin" aria-label="Vital Signs Monitor">
+      <span class="brand-mark small" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M4 25h9l4-9 7 20 7-27 5 16h8"/></svg></span>
+      <span><strong>Vital Signs Monitor</strong><small data-i18n="admin.readOnly">ADMIN · Chỉ đọc</small></span>
+    </a>
+    <div class="topbar-actions">
+      <span id="admin-username" class="role-pill">ADMIN</span>
+      <div class="language-switcher" role="group" data-i18n-aria-label="language.selector"><button type="button" class="language-button" data-language="vi" aria-pressed="true">VI</button><button type="button" class="language-button" data-language="en" aria-pressed="false">EN</button></div>
+      <button class="button ghost logout-button" type="button" data-i18n="actions.logout">Đăng xuất</button>
+    </div>
+  </header>
+
+  <main class="dashboard-shell admin-readonly-shell">
+    <section class="page-heading">
+      <div><p class="eyebrow" data-i18n="admin.eyebrow">Báo cáo hệ thống</p><h1 data-i18n="admin.heading">Dashboard quản trị</h1><p class="muted" data-i18n="admin.description">Theo dõi tài khoản và dữ liệu đo trên toàn hệ thống ở chế độ chỉ đọc.</p></div>
+      <span class="badge neutral" data-i18n="admin.noChanges">Không có quyền chỉnh sửa</span>
+    </section>
+
+    <section class="panel admin-users-panel">
+      <div class="panel-heading"><div><p class="eyebrow" data-i18n="admin.accountsEyebrow">Tài khoản</p><h2 data-i18n="admin.accountsHeading">Người dùng đã đăng ký</h2></div><strong id="admin-user-count" class="live-status no-data">—</strong></div>
+      <div class="table-wrap"><table><thead><tr><th data-i18n="admin.username">Tên đăng nhập</th><th data-i18n="admin.patientCode">Mã hồ sơ</th><th data-i18n="admin.fullName">Họ tên</th><th data-i18n="admin.accountStatus">Trạng thái</th><th data-i18n="admin.measurementCount">Số phép đo</th></tr></thead><tbody id="admin-user-table-body"><tr><td colspan="5" class="empty-cell" data-i18n="states.loadingData">Đang tải dữ liệu...</td></tr></tbody></table></div>
+    </section>
+
+    <section class="panel admin-measurements-panel">
+      <div class="panel-heading"><div><p class="eyebrow" data-i18n="admin.historyEyebrow">Báo cáo đo</p><h2 data-i18n="admin.historyHeading">Lịch sử toàn hệ thống</h2></div></div>
+      <form id="admin-history-filter" class="admin-filter-grid">
+        <label><span data-i18n="admin.filterUser">Người dùng</span><select id="admin-filter-user" name="user_id"><option value="" data-i18n="admin.allUsers">Tất cả người dùng</option></select></label>
+        <label><span data-i18n="admin.fromTime">Từ thời điểm</span><input id="admin-filter-from" name="from" type="datetime-local"></label>
+        <label><span data-i18n="admin.toTime">Đến thời điểm</span><input id="admin-filter-to" name="to" type="datetime-local"></label>
+        <div class="admin-filter-actions"><button class="button primary" type="submit" data-i18n="admin.applyFilter">Lọc dữ liệu</button><button id="admin-filter-reset" class="button ghost" type="button" data-i18n="admin.resetFilter">Đặt lại</button></div>
+      </form>
+      <div id="admin-history-empty" class="empty-state" hidden data-i18n="admin.noMeasurements">Không có dữ liệu đo phù hợp.</div>
+      <div id="admin-history-table" class="table-wrap"><table><thead><tr><th data-i18n="history.time">Thời gian</th><th data-i18n="admin.username">Tên đăng nhập</th><th>BPM</th><th>SpO₂</th><th data-i18n="admin.session">Phiên đo</th><th data-i18n="history.type">Loại dữ liệu</th></tr></thead><tbody id="admin-history-body"><tr><td colspan="6" class="empty-cell" data-i18n="states.loadingData">Đang tải dữ liệu...</td></tr></tbody></table></div>
+      <div class="admin-pagination"><button id="admin-page-previous" class="button ghost" type="button" data-i18n="admin.previous">Trang trước</button><span id="admin-page-status">—</span><button id="admin-page-next" class="button ghost" type="button" data-i18n="admin.next">Trang sau</button></div>
+    </section>
+    <footer class="dashboard-footer">
+      <div class="dashboard-footer-columns">
+        <section class="dashboard-footer-column" aria-labelledby="admin-footer-project-title"><strong id="admin-footer-project-title" class="footer-brand">Vital Signs Monitor</strong><p data-i18n="footer.projectInfo">Đồ án chuyên ngành</p><p data-i18n="footer.university">Trường Đại học Tôn Đức Thắng</p><p data-i18n="footer.faculty">Khoa Điện - Điện tử</p><p data-i18n="footer.program">Electronics - Telecommunication Engineering</p></section>
+        <section class="dashboard-footer-column" aria-labelledby="admin-footer-student-title"><strong id="admin-footer-student-title" data-i18n="footer.studentInfo">Thông tin sinh viên</strong><p data-i18n="footer.studentName">Trần Kiến Đức</p><p data-i18n="footer.studentId">MSSV: 423H0027</p><p class="footer-contact-label" data-i18n="footer.contact">Liên hệ</p><div class="footer-email-list"><a href="mailto:trankienduc401205@gmail.com" data-i18n-aria-label="footer.gmailAria">trankienduc401205@gmail.com</a><a href="mailto:423H0027@student.tdtu.edu.vn" data-i18n-aria-label="footer.studentEmailAria">423H0027@student.tdtu.edu.vn</a></div></section>
+      </div>
+      <p id="admin-dashboard-footer-copyright" class="dashboard-footer-copyright" data-i18n="footer.copyright">© 2026 Trần Kiến Đức. Bảo lưu mọi quyền.</p>
+    </footer>
+  </main>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>

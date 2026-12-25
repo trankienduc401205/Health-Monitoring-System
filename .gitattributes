@@ -1,0 +1,6 @@
+# Preserve exact approved model bytes; do not normalize Python sources automatically.
+* -text
+*.joblib binary
+*.tflite binary
+*.npz binary
+*.stl binary

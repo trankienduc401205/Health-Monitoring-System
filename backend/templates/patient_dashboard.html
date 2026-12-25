@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bảng điều khiển | Vital Signs Monitor</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}">
+  <script defer src="{{ url_for('static', filename='app.js') }}"></script>
+</head>
+<body class="dashboard-page" data-page="user" data-title-key="dashboard.title">
+  <div class="dashboard-layout">
+    <aside class="dashboard-sidebar" aria-label="Vital Signs Monitor">
+      <a class="sidebar-brand" href="#overview" aria-label="Vital Signs Monitor">
+        <span class="brand-mark small" aria-hidden="true"><svg viewBox="0 0 48 48"><path d="M4 25h9l4-9 7 20 7-27 5 16h8"/></svg></span>
+        <span><strong>Vital Signs Monitor</strong><small data-i18n="brand.subtitle">Theo dõi dấu hiệu sinh tồn</small></span>
+      </a>
+      <nav class="sidebar-nav" data-i18n-aria-label="nav.primary">
+        <a class="sidebar-link is-active" href="#overview"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m3 11 9-7 9 7"/><path d="M5 10v10h14V10M9 20v-6h6v6"/></svg></span><span data-i18n="nav.overview">Tổng quan</span></a>
+        <a class="sidebar-link" href="#measurements"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M20.8 4.6a5.5 5.5 0 0 0-7.8 0L12 5.7l-1.1-1.1a5.5 5.5 0 0 0-7.8 7.8L12 21l8.8-8.6a5.5 5.5 0 0 0 0-7.8Z"/><path d="M5.5 12h3l1.5-3 3 6 1.5-3h4"/></svg></span><span data-i18n="nav.measurements">Chỉ số đo</span></a>
+        <a class="sidebar-link" href="#charts"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16"/><path d="m7 15 4-4 3 2 5-6"/></svg></span><span data-i18n="nav.charts">Biểu đồ</span></a>
+        <a class="sidebar-link" href="#ai"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m12 3 1.2 3.8L17 8l-3.8 1.2L12 13l-1.2-3.8L7 8l3.8-1.2L12 3Z"/><path d="m18 13 .8 2.2L21 16l-2.2.8L18 19l-.8-2.2L15 16l2.2-.8L18 13ZM6 14l.7 1.8 1.8.7-1.8.7L6 19l-.7-1.8-1.8-.7 1.8-.7L6 14Z"/></svg></span><span data-i18n="nav.ai">AI-V2</span></a>
+        <a class="sidebar-link" href="#history"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h12a2 2 0 0 1 2 2v16H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2Z"/><path d="M8 8h8M8 12h8M8 16h5"/></svg></span><span data-i18n="nav.history">Lịch sử</span></a>
+      </nav>
+      <div class="sidebar-foot"><span class="sidebar-status-dot" aria-hidden="true"></span><span data-i18n="nav.localSystem">Hệ thống theo dõi cục bộ</span></div>
+    </aside>
+
+    <div class="dashboard-workspace">
+      <header class="dashboard-header">
+        <div class="dashboard-user">
+          <span id="account-avatar" class="dashboard-avatar">—</span>
+          <div><small id="user-code"></small><strong id="user-name" data-i18n="states.loadingProfile">Đang tải hồ sơ...</strong><span><span data-i18n="dashboard.account">Tài khoản</span>: <b id="account-username">—</b></span></div>
+        </div>
+        <div class="dashboard-header-actions">
+          <div class="language-switcher" role="group" data-i18n-aria-label="language.selector"><button type="button" class="language-button" data-language="vi" aria-pressed="true">VI</button><button type="button" class="language-button" data-language="en" aria-pressed="false">EN</button></div>
+          <button class="button ghost logout-button" type="button" data-i18n="actions.logout">Đăng xuất</button>
+        </div>
+      </header>
+
+      <main class="dashboard-main">
+        <section id="overview" class="dashboard-intro">
+          <div><p class="eyebrow" data-i18n="nav.overview">Tổng quan</p><h1 id="dashboard-greeting" data-i18n="dashboard.greetingLoading">Xin chào!</h1><p data-i18n="dashboard.overviewDescription">Theo dõi BPM, SpO₂ và xu hướng dữ liệu gần nhất từ thiết bị.</p></div>
+          <strong id="dashboard-device-status" class="live-status no-data" data-i18n="states.loading">Đang tải...</strong>
+        </section>
+
+        <section id="measurements" class="metric-grid metric-grid-four" data-i18n-aria-label="dashboard.latestMetrics">
+          <article class="metric-card bpm"><div class="metric-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 27S4 20 4 11.5C4 5.5 12 3.5 16 9c4-5.5 12-3.5 12 2.5C28 20 16 27 16 27Z"/><path d="M7 16h5l2-4 4 8 2-4h5"/></svg></div><div><span data-i18n="dashboard.latestBpm">Nhịp tim</span><strong id="latest-bpm">—</strong><small>BPM</small></div></article>
+          <article class="metric-card spo2"><div class="metric-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><path d="M16 3S7 13.5 7 20a9 9 0 0 0 18 0C25 13.5 16 3 16 3Z"/><path d="M12 21c1 2 3 3 5 3"/></svg></div><div><span data-i18n="dashboard.latestSpo2">SpO₂</span><strong id="latest-spo2">—</strong><small>%</small></div></article>
+          <article class="metric-card device"><div class="metric-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><rect x="7" y="7" width="18" height="18" rx="4"/><path d="M12 3v4m8-4v4M12 25v4m8-4v4M3 12h4m-4 8h4m18-8h4m-4 8h4"/></svg></div><div><span data-i18n="dashboard.device">Thiết bị</span><strong>ESP32-C3</strong><small id="latest-device-id" data-i18n="device.notRecorded">Chưa ghi nhận</small></div></article>
+          <article class="metric-card time"><div class="metric-icon" aria-hidden="true"><svg viewBox="0 0 32 32"><circle cx="16" cy="16" r="11"/><path d="M16 9v7l5 3"/></svg></div><div><span data-i18n="dashboard.latestMeasurement">Lần đo gần nhất</span><strong id="latest-time">—</strong></div></article>
+        </section>
+
+        <section class="panel freshness-panel" aria-labelledby="freshness-heading">
+          <div><p class="eyebrow" data-i18n="device.eyebrow">Dữ liệu thiết bị</p><h2 id="freshness-heading" data-i18n="device.freshness">Trạng thái dữ liệu</h2></div>
+          <div class="freshness-detail"><span data-i18n="device.currentStatus">Tình trạng hiện tại</span><strong id="dashboard-connection-state" data-i18n="states.loadingData">Đang tải dữ liệu...</strong></div>
+          <p class="device-note" data-i18n="device.freshnessNote">Trạng thái này phản ánh thời điểm nhận mẫu đo, không khẳng định thiết bị đang kết nối hay ngắt kết nối.</p>
+        </section>
+
+        <section id="charts" class="panel chart-section" aria-labelledby="measurement-chart-heading">
+          <div class="panel-heading chart-section-heading"><div><p class="eyebrow" data-i18n="charts.eyebrow">Dữ liệu theo thời gian</p><h2 id="measurement-chart-heading" data-i18n="charts.heading">Biểu đồ chỉ số đo</h2></div><div id="chart-range-filter" class="chart-range-filter" role="group" data-i18n-aria-label="charts.rangeLabel"><button type="button" class="chart-range-button" data-chart-range="1h" aria-pressed="false" data-i18n="charts.range1h">1 giờ</button><button type="button" class="chart-range-button is-active" data-chart-range="24h" aria-pressed="true" data-i18n="charts.range24h">24 giờ</button><button type="button" class="chart-range-button" data-chart-range="7d" aria-pressed="false" data-i18n="charts.range7d">7 ngày</button></div></div>
+          <div class="measurement-chart-grid">
+            <article class="measurement-chart-card bpm-chart-card"><div class="chart-card-heading"><div><span class="chart-dot bpm" aria-hidden="true"></span><strong data-i18n="charts.bpm">Nhịp tim</strong></div></div><div class="chart-frame"><svg id="bpm-chart" class="trend-chart" viewBox="0 0 640 260" role="img" aria-labelledby="bpm-chart-title bpm-chart-description" hidden></svg><div id="bpm-chart-empty" class="chart-empty" data-i18n="charts.loadingBpm">Đang tải biểu đồ BPM...</div></div></article>
+            <article class="measurement-chart-card spo2-chart-card"><div class="chart-card-heading"><div><span class="chart-dot spo2" aria-hidden="true"></span><strong>SpO₂</strong></div></div><div class="chart-frame"><svg id="spo2-chart" class="trend-chart" viewBox="0 0 640 260" role="img" aria-labelledby="spo2-chart-title spo2-chart-description" hidden></svg><div id="spo2-chart-empty" class="chart-empty" data-i18n="charts.loadingSpo2">Đang tải biểu đồ SpO₂...</div></div></article>
+          </div>
+        </section>
+
+        <section id="ai" class="panel ai-panel" aria-labelledby="ai-trend-heading">
+          <div class="panel-heading ai-heading"><div><h2 id="ai-trend-heading" data-i18n="ai.heading">Phân tích xu hướng AI</h2></div><div class="refresh-info"><strong id="ai-analysis-status" class="live-status no-data" data-i18n="states.loading">Đang tải...</strong><small id="ai-analysis-time" data-i18n="ai.notAnalyzed">Chưa phân tích</small></div></div>
+          <p id="ai-analysis-period" class="ai-analysis-period" data-i18n="ai.period.24h">Phân tích trong 24 giờ gần nhất</p>
+          <p class="ai-disclaimer" data-i18n="ai.disclaimer">Kết quả AI chỉ mang tính tham khảo về xu hướng dữ liệu, không dùng để chẩn đoán y khoa.</p>
+          <div class="ai-trend-grid"><article id="ai-bpm-card" class="ai-trend-card is-loading"><div class="ai-trend-title"><span class="ai-dot bpm" aria-hidden="true"></span><strong>BPM</strong></div><p id="ai-bpm-label" class="ai-trend-label" data-i18n="ai.analyzing">Đang phân tích...</p><p id="ai-bpm-data-status" class="ai-data-status is-insufficient" data-i18n="ai.dataInsufficient">Chưa đủ dữ liệu</p><p id="ai-bpm-message" class="ai-trend-message" data-i18n="ai.preparing">Đang chuẩn bị kết quả xu hướng.</p></article><article id="ai-spo2-card" class="ai-trend-card is-loading"><div class="ai-trend-title"><span class="ai-dot spo2" aria-hidden="true"></span><strong>SpO₂</strong></div><p id="ai-spo2-label" class="ai-trend-label" data-i18n="ai.analyzing">Đang phân tích...</p><p id="ai-spo2-data-status" class="ai-data-status is-insufficient" data-i18n="ai.dataInsufficient">Chưa đủ dữ liệu</p><p id="ai-spo2-message" class="ai-trend-message" data-i18n="ai.preparing">Đang chuẩn bị kết quả xu hướng.</p></article></div>
+          <div class="ai-safety-notes"><p class="ai-clinical-footer" data-i18n="ai.clinicalFooter">Nếu bạn cảm thấy không khỏe hoặc có lo ngại về các kết quả đo lặp lại, hãy tham khảo nhân viên y tế để được kiểm tra.</p></div>
+        </section>
+
+        <section id="history" class="panel user-history"><div class="panel-heading"><div><p class="eyebrow" data-i18n="history.eyebrow">Theo dõi cá nhân</p><h2 data-i18n="history.heading">Lịch sử đo</h2></div><div class="refresh-info"><strong id="user-live-status" class="live-status no-data" data-i18n="states.noData">Chưa có dữ liệu</strong></div></div><div id="user-history-empty" class="empty-state" data-i18n="history.empty">Chưa có dữ liệu đo</div><div id="user-history-table" class="table-wrap" hidden><table><thead><tr><th data-i18n="history.time">Thời gian</th><th data-i18n="history.bpm">Nhịp tim</th><th>SpO₂</th><th data-i18n="history.type">Loại dữ liệu</th></tr></thead><tbody id="user-history-body"></tbody></table></div></section>
+        <footer class="dashboard-footer">
+          <div class="dashboard-footer-columns">
+            <section class="dashboard-footer-column" aria-labelledby="footer-project-title"><strong id="footer-project-title" class="footer-brand">Vital Signs Monitor</strong><p data-i18n="footer.projectInfo">Đồ án chuyên ngành</p><p data-i18n="footer.university">Trường Đại học Tôn Đức Thắng</p><p data-i18n="footer.faculty">Khoa Điện - Điện tử</p><p data-i18n="footer.program">Electronics - Telecommunication Engineering</p></section>
+            <section class="dashboard-footer-column" aria-labelledby="footer-student-title"><strong id="footer-student-title" data-i18n="footer.studentInfo">Thông tin sinh viên</strong><p data-i18n="footer.studentName">Trần Kiến Đức</p><p data-i18n="footer.studentId">MSSV: 423H0027</p><p class="footer-contact-label" data-i18n="footer.contact">Liên hệ</p><div class="footer-email-list"><a href="mailto:trankienduc401205@gmail.com" data-i18n-aria-label="footer.gmailAria">trankienduc401205@gmail.com</a><a href="mailto:423H0027@student.tdtu.edu.vn" data-i18n-aria-label="footer.studentEmailAria">423H0027@student.tdtu.edu.vn</a></div></section>
+          </div>
+          <p id="dashboard-footer-copyright" class="dashboard-footer-copyright" data-i18n="footer.copyright">© 2026 Trần Kiến Đức. Bảo lưu mọi quyền.</p>
+        </footer>
+      </main>
+    </div>
+  </div>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
