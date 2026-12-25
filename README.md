@@ -20,10 +20,10 @@ An end-to-end embedded IoT system for real-time vital signs monitoring (**Heart 
 [MAX30102 Sensor] --(I2C)--> [ESP32-C3] --(SPI)--> [ST7789 TFT (LVGL 8)]
                                  |
                          (Wi-Fi / HTTP LAN)
-                                 v
+                                 |
                   [Flask Backend (Port 8014)]
-                       /               \
-          [SQLite Runtime]     [ML Trend Classifier]
+                       /                 \
+              [SQLite Runtime]     [ML Trend Classifier]
 
 ```
 
